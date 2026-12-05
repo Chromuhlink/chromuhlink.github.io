@@ -1,9 +1,386 @@
-<html>
-    <head>
-        <title>filler page</title>
-    </head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amir Gamble — Chromuh</title>
+  <meta name="description" content="Amir Gamble (Chromuh) — Communication Design, interactive web, shaders, audio tools. Brooklyn, NY.">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Design tokens — mapped 1:1 to Figma Variables in FIGMA-HANDOFF.md */
+    :root {
+      --color-bg: #f5f4ef;
+      --color-ink: #0d0d0d;
+      --color-muted: #585752;
+      --color-rule: rgba(13, 13, 13, 0.18);
+      --color-active-bg: #0d0d0d;
+      --color-active-ink: #f5f4ef;
+      --color-active-muted: rgba(245, 244, 239, 0.72);
+      --font-sans: "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --container-max: 980px;
+    }
+
+    html, body {
+      min-height: 100%;
+      overflow-x: hidden;
+      background: var(--color-bg);
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .page {
+      width: 100%;
+      max-width: var(--container-max);
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: clamp(28px, 5vw, 64px) clamp(18px, 4vw, 40px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 56px;
+    }
+
+    /* Slot: Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--color-ink);
+    }
+
+    .id {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: clamp(20px, 2.4vw, 24px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .alias {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--color-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--color-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Slot: Work Index */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+
+    .status {
+      color: var(--color-ink);
+      white-space: nowrap;
+    }
+
+    .work-list {
+      list-style: none;
+      border-top: 1px solid var(--color-rule);
+    }
+
+    .work-item {
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .work-link {
+      display: grid;
+      grid-template-columns: 36px minmax(140px, 210px) minmax(0, 1fr) 48px 20px;
+      align-items: baseline;
+      gap: 16px;
+      padding: 18px 10px;
+      color: var(--color-ink);
+      text-decoration: none;
+      background-color: transparent;
+      /* Instant snap on enter, smooth fade on leave so super-hover sweeps trail cleanly */
+      transition: background-color 300ms ease-out, color 300ms ease-out;
+    }
+
+    .work-link[data-super-hover-active],
+    .work-link:focus-visible {
+      background-color: var(--color-active-bg);
+      color: var(--color-active-ink);
+      outline: none;
+      transition: background-color 0ms, color 0ms;
+    }
+
+    .work-link > * {
+      min-width: 0;
+    }
+
+    .work-link .num,
+    .work-link .year,
+    .work-link .arrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--color-muted);
+      font-variant-numeric: tabular-nums;
+      transition: color 300ms ease-out;
+    }
+
+    .work-link .title {
+      font-size: clamp(17px, 2vw, 20px);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+    }
+
+    .work-link .desc {
+      font-size: 14px;
+      color: var(--color-muted);
+      line-height: 1.4;
+      overflow-wrap: break-word;
+      transition: color 300ms ease-out;
+    }
+
+    .work-link .year,
+    .work-link .arrow {
+      text-align: right;
+    }
+
+    .work-link .arrow {
+      display: inline-block;
+      transition: transform 180ms ease-out, color 300ms ease-out;
+    }
+
+    .work-link[data-super-hover-active] .num,
+    .work-link[data-super-hover-active] .desc,
+    .work-link[data-super-hover-active] .year,
+    .work-link:focus-visible .num,
+    .work-link:focus-visible .desc,
+    .work-link:focus-visible .year {
+      color: var(--color-active-muted);
+      transition: color 0ms;
+    }
+
+    .work-link[data-super-hover-active] .arrow,
+    .work-link:focus-visible .arrow {
+      color: var(--color-active-ink);
+      transform: translate(2px, -2px);
+      transition: color 0ms, transform 120ms ease-out;
+    }
+
+    /* Slot: Footer */
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 14px 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--color-ink);
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      list-style: none;
+    }
+
+    .links a {
+      display: inline-block;
+      padding: 4px 6px;
+      margin: -4px -6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--color-ink);
+      text-decoration: none;
+      transition: background-color 260ms ease-out, color 260ms ease-out;
+    }
+
+    .links a[data-super-hover-active],
+    .links a:focus-visible {
+      background-color: var(--color-active-bg);
+      color: var(--color-active-ink);
+      outline: none;
+      transition: background-color 0ms, color 0ms;
+    }
+
+    .stamp {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--color-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* Mobile */
+    @media (max-width: 720px) {
+      .work-link {
+        grid-template-columns: 28px minmax(0, 1fr) auto;
+        gap: 4px 10px;
+        padding: 16px 4px;
+      }
+
+      .work-link .num {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .work-link .title {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .work-link .year {
+        grid-column: 3;
+        grid-row: 1;
+      }
+
+      .work-link .desc {
+        grid-column: 2 / 4;
+        grid-row: 2;
+        font-size: 13px;
+      }
+
+      .work-link .arrow {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .work-link,
+      .work-link *,
+      .links a {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
 <body>
-    <h1> Hello gang</h1>
-    <p>more to come, this is just a test</p>
+  <div class="page">
+    <header>
+      <div class="id">
+        <h1>Amir Gamble</h1>
+        <span class="alias">@0xchromuh</span>
+      </div>
+      <div class="meta">Communication Design · Brooklyn, NY</div>
+    </header>
+
+    <main>
+      <div class="section-head">
+        <span>Index — Selected Web</span>
+        <span class="status" id="status">04 live</span>
+      </div>
+
+      <ul class="work-list" id="work-list">
+        <li class="work-item">
+          <a class="work-link" data-super-hover data-host="the-equation-cc.netlify.app" href="https://the-equation-cc.netlify.app" target="_blank" rel="noopener noreferrer">
+            <span class="num">01</span>
+            <span class="title">the equation</span>
+            <span class="desc">Audio-reactive 3D poster for AceMo + Swami Sound (Fall/Winter 26 Tour)</span>
+            <span class="year">2026</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+
+        <li class="work-item">
+          <a class="work-link" data-super-hover data-host="glyph-rain.netlify.app" href="https://glyph-rain.netlify.app" target="_blank" rel="noopener noreferrer">
+            <span class="num">02</span>
+            <span class="title">glyph-rain</span>
+            <span class="desc">PlayCanvas 3D Gaussian-splat shader effect with live controls &amp; presets</span>
+            <span class="year">2026</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+
+        <li class="work-item">
+          <a class="work-link" data-super-hover data-host="vid-synth-webapp.vercel.app" href="https://vid-synth-webapp.vercel.app" target="_blank" rel="noopener noreferrer">
+            <span class="num">03</span>
+            <span class="title">VID SYNTH</span>
+            <span class="desc">Browser camera theremin and real-time chord synthesizer</span>
+            <span class="year">2025</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+
+        <li class="work-item">
+          <a class="work-link" data-super-hover data-host="make-it-snap.vercel.app" href="https://make-it-snap.vercel.app" target="_blank" rel="noopener noreferrer">
+            <span class="num">04</span>
+            <span class="title">Make It Snap</span>
+            <span class="desc">Timed browser camera game and daily winners gallery</span>
+            <span class="year">2025</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      </ul>
+    </main>
+
+    <footer>
+      <ul class="links" id="social-links">
+        <li><a data-super-hover href="https://x.com/0xchromuh" target="_blank" rel="noopener noreferrer">X / @0xchromuh ↗</a></li>
+        <li><a data-super-hover href="https://instagram.com/0xchromuh" target="_blank" rel="noopener noreferrer">IG / @0xchromuh ↗</a></li>
+        <li><a data-super-hover href="https://www.are.na/amir-g-aka-chromuh" target="_blank" rel="noopener noreferrer">Are.na ↗</a></li>
+      </ul>
+      <div class="stamp">2026</div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { createSuperHover } from "./super-hover.js";
+
+    const status = document.getElementById("status");
+    const defaultStatus = "04 live";
+
+    createSuperHover({
+      root: document.body,
+      sweptHitTest: true,
+      events: true
+    });
+
+    document.body.addEventListener("superhoverenter", (event) => {
+      const target = event.detail?.current;
+      const host = target?.dataset?.host;
+      if (host && status) {
+        status.textContent = "→ " + host;
+      }
+    });
+
+    document.body.addEventListener("superhoverleave", () => {
+      if (status) {
+        status.textContent = defaultStatus;
+      }
+    });
+  </script>
 </body>
 </html>
